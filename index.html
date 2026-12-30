@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>VoicePromptLab — Free AI Voice Generator</title>
+<style>
+  :root{
+    --bg:#eef1f8; --bg2:#e3e9f7; --card:#ffffff; --card2:#f6f8fd;
+    --ink:#131a2e; --muted:#5b6580; --line:#dde4f2;
+    --brand:#5b3df5; --brand2:#8b2fe0; --accent:#0ea5c6;
+    --brand-ink:#ffffff; --soft:#efeaff; --soft2:#e6f6fb;
+    --good:#0d9d6c; --warn:#b7791f; --danger:#d63a4e;
+    --shadow:0 18px 45px rgba(31,38,90,.13), 0 3px 10px rgba(31,38,90,.07);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0e1d; --bg2:#0d1330; --card:#141a33; --card2:#10162c;
+      --ink:#eef1ff; --muted:#a3add0; --line:#26305a;
+      --brand:#7a5cff; --brand2:#a855f7; --accent:#22c3e6;
+      --soft:#241d4d; --soft2:#0e2c3d;
+      --good:#2fd598; --warn:#f2c14e; --danger:#ff6b7d;
+      --shadow:0 18px 45px rgba(0,0,0,.45), 0 3px 10px rgba(0,0,0,.35);
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{
+    -webkit-text-size-adjust:100%;
+    width:100%;max-width:100%;
+    overflow-x:hidden;overflow-x:clip;
+    overscroll-behavior-x:none;
+    touch-action:pan-y pinch-zoom;
+  }
+  body{
+    margin:0; color:var(--ink);
+    width:100%;max-width:100%;
+    overflow-x:hidden;overflow-x:clip;
+    overscroll-behavior-x:none;
+    touch-action:pan-y pinch-zoom;
+    overflow-wrap:break-word;
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(900px 420px at 85% -80px, rgba(139,47,224,.20), transparent 60%),
+      radial-gradient(800px 420px at -10% 0, rgba(14,165,198,.18), transparent 60%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  img,svg,input,textarea,select,button{max-width:100%}
+  .wrap{width:100%;min-width:0;max-width:1040px;margin:0 auto;padding:18px 16px 26px}
+  header,.hero,.grid,.card,.status,.transport,.info,.voice-tools,.samples,.counts{min-width:0;max-width:100%}
+  header>*,.hero>*,.grid>*,.card-head>*,.voice-tools>*,.best-row>*,.presets>*,.sliders>*,.transport>*,.info>*{min-width:0}
+  h1,h2,h3,h4,p,.brand,.status span,.device-note,.hint{overflow-wrap:break-word}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 4px}
+  .logo{
+    width:52px;height:52px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2) 60%,var(--accent));
+    box-shadow:0 10px 24px rgba(91,61,245,.38);
+  }
+  .logo svg{display:block}
+  .brand h1{margin:0;font-size:1.55rem;letter-spacing:-.02em;line-height:1.1}
+  .brand h1 .lab{background:linear-gradient(90deg,var(--brand),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:.92rem;font-weight:600}
+  .free-badge{
+    margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+    background:var(--soft);color:var(--brand);border:1px solid var(--line);
+    font-weight:800;font-size:.82rem;padding:9px 14px;border-radius:999px;white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){ .free-badge{color:#c9bcff} }
+  .free-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+
+  .hero{padding:20px 2px 16px;display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+  .hero h2{margin:0;font-size:clamp(1.7rem,5.4vw,2.6rem);letter-spacing:-.03em;line-height:1.12;max-width:560px}
+  .hero h2 em{font-style:normal;background:linear-gradient(90deg,var(--brand),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:9px 0 0;color:var(--muted);font-size:1rem;line-height:1.55;max-width:560px}
+  .wave{display:flex;align-items:center;gap:4px;height:56px;padding:0 4px}
+  .wave span{width:6px;border-radius:99px;background:linear-gradient(180deg,var(--accent),var(--brand));opacity:.85;height:14px;transition:height .25s}
+  .wave span:nth-child(odd){height:26px}.wave span:nth-child(3n){height:40px}.wave span:nth-child(4n){height:20px}.wave span:nth-child(5n){height:48px}
+  body.speaking .wave span{animation:bounce .7s ease-in-out infinite alternate}
+  body.speaking .wave span:nth-child(2n){animation-duration:.55s}
+  body.speaking .wave span:nth-child(3n){animation-duration:.85s}
+  body.speaking .wave span:nth-child(4n){animation-delay:.15s}
+  @keyframes bounce{from{height:10px}to{height:52px}}
+  @media (prefers-reduced-motion: reduce){ body.speaking .wave span{animation:none} }
+
+  /* ---------- Layout & cards ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:840px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .card + .card{margin-top:16px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .card-head h3{margin:0;font-size:1.02rem;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .step{
+    width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:.85rem;font-weight:800;
+  }
+  .hint{color:var(--muted);font-size:.86rem;line-height:1.5}
+
+  /* Segmented control */
+  .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;max-width:100%;min-width:0}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.88rem;
+    padding:9px 14px;border-radius:9px;cursor:pointer;min-height:40px;
+  }
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(20,26,60,.14)}
+  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:#232c52} }
+
+  textarea{
+    width:100%;max-width:100%;min-width:0;min-height:190px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--card2);color:var(--ink);font:inherit;font-size:1.06rem;line-height:1.65;padding:15px 16px;outline:none;
+  }
+  textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+  .counts{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.86rem;font-weight:600;margin-top:9px}
+  .counts b{color:var(--ink)}
+  .counts .spacer{margin-left:auto}
+
+  .samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .samples .lbl{font-size:.86rem;font-weight:700;color:var(--muted);margin-right:2px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;
+    padding:10px 15px;border-radius:999px;cursor:pointer;min-height:42px;
+  }
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip.ghost{color:var(--muted)}
+  .chip.ghost:hover{color:var(--danger);border-color:var(--danger)}
+
+  /* Presets */
+  .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  @media (max-width:560px){ .presets{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .preset{
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer;
+    border-radius:14px;padding:13px 10px;text-align:left;min-height:64px;
+  }
+  .preset b{display:block;font-size:.95rem}
+  .preset span{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;line-height:1.35}
+  .preset[aria-pressed="true"]{border-color:var(--brand);background:var(--soft);box-shadow:inset 0 0 0 1px var(--brand)}
+
+  /* Sliders */
+  .sliders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+  @media (max-width:560px){ .sliders{grid-template-columns:minmax(0,1fr)} }
+  .slider label{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;margin-bottom:8px}
+  .slider label output{color:var(--brand);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;max-width:100%;min-width:0;height:40px;accent-color:var(--brand);cursor:pointer;margin:0;touch-action:pan-y pinch-zoom}
+  .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:-4px}
+
+  /* Voice panel */
+  .best-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+  .best{
+    border:0;cursor:pointer;font:inherit;color:#fff;border-radius:16px;padding:15px 14px;text-align:left;min-height:74px;
+    display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 22px rgba(91,61,245,.28);
+  }
+  .best b{font-size:1.02rem;overflow-wrap:break-word}
+  .best span{font-size:.82rem;opacity:.88;font-weight:600;overflow-wrap:break-word}
+  .best.female{background:linear-gradient(135deg,#c026d3,#7c3aed)}
+  .best.male{background:linear-gradient(135deg,#2563eb,#0ea5c6)}
+  .best[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+  .voice-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .search{
+    flex:1 1 150px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);
+    font:inherit;font-size:1rem;padding:11px 13px;min-height:44px;outline:none;min-width:0;max-width:100%;
+  }
+  .search:focus{border-color:var(--brand)}
+  .voice-list{
+    border:1.5px solid var(--line);border-radius:14px;overflow-y:auto;overflow-x:hidden;max-height:308px;background:var(--card2);
+    -webkit-overflow-scrolling:touch;max-width:100%;min-width:0;
+    touch-action:pan-y pinch-zoom;overscroll-behavior:contain;
+  }
+  .voice-item{
+    width:100%;display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:56px;
+  }
+  .voice-item:last-child{border-bottom:0}
+  .voice-item:hover{background:var(--soft)}
+  .voice-item[aria-checked="true"]{background:var(--soft);box-shadow:inset 4px 0 0 var(--brand)}
+  .avatar{
+    width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem;
+  }
+  .avatar.f{background:linear-gradient(135deg,#c026d3,#7c3aed)}
+  .avatar.m{background:linear-gradient(135deg,#2563eb,#0ea5c6)}
+  .avatar.v{background:linear-gradient(135deg,#64748b,#94a3b8)}
+  .voice-item .meta{display:block;min-width:0;flex:1 1 auto;overflow:hidden}
+  .voice-item .name{display:block;max-width:100%;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .voice-item .sub{display:block;max-width:100%;color:var(--muted);font-size:.8rem;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .tag.f{background:#fae8ff;color:#a21caf}.tag.m{background:#dbeafe;color:#1d4ed8}.tag.v{background:var(--soft2);color:var(--muted)}
+  @media (prefers-color-scheme: dark){
+    .tag.f{background:#3b1145;color:#f0abfc}.tag.m{background:#12294d;color:#93c5fd}
+  }
+  .voice-empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.92rem;line-height:1.55}
+  .preview-btn{
+    width:100%;margin-top:12px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);
+    font:inherit;font-weight:800;font-size:.98rem;border-radius:14px;padding:13px;cursor:pointer;min-height:50px;
+  }
+  .preview-btn:hover{background:var(--soft)}
+  .device-note{margin-top:11px;color:var(--muted);font-size:.84rem;line-height:1.55}
+
+  /* Status + transport */
+  .status{
+    display:flex;align-items:center;gap:10px;margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:13px 16px;font-weight:600;font-size:.95rem;box-shadow:var(--shadow);
+  }
+  .status .pulse{width:11px;height:11px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+  .status.ok .pulse{background:var(--good)}
+  .status.busy .pulse{background:var(--brand);animation:pulse 1s ease-in-out infinite}
+  .status.err .pulse{background:var(--danger)}
+  @keyframes pulse{50%{transform:scale(1.45);opacity:.55}}
+  .progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px;display:none}
+  .progress.on{display:block}
+  .progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .35s}
+
+  .transport{
+    position:sticky;bottom:12px;z-index:20;margin-top:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:12px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:9px;
+  }
+  @media (max-width:560px){
+    .transport{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);padding:10px;gap:7px}
+    /* Icons + labels together are wider than a small phone column (e.g. Resume),
+       which pushed the whole page sideways — keep the Play icon, drop the rest. */
+    .tbtn:not(.play) svg{display:none}
+    .tbtn{padding:13px 2px;gap:4px}
+  }
+  .tbtn{
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;
+    border-radius:13px;padding:13px 8px;cursor:pointer;min-height:54px;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  }
+  .tbtn svg{flex:0 0 auto}
+  .tbtn.play{
+    border:0;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2) 65%,var(--accent));
+    box-shadow:0 10px 24px rgba(91,61,245,.35);font-size:1.05rem;
+  }
+  .tbtn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .tbtn:not(:disabled):active{transform:translateY(1px)}
+  @media (max-width:400px){ .tbtn{font-size:.86rem} .tbtn.play{font-size:.95rem} }
+
+  /* Generate + download */
+  .limit-note{margin-top:8px;color:var(--muted);font-size:.86rem;line-height:1.55;font-weight:600}
+  .counts .over{color:var(--danger)}
+  .generate-card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0;max-width:100%}
+  .generate-btn{
+    width:100%;border:0;cursor:pointer;font:inherit;color:#fff;font-weight:800;font-size:1.12rem;
+    border-radius:15px;padding:17px 14px;min-height:60px;overflow-wrap:break-word;
+    background:linear-gradient(135deg,var(--brand),var(--brand2) 60%,var(--accent));
+    box-shadow:0 12px 26px rgba(91,61,245,.35);
+  }
+  .generate-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .result{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card2);padding:16px;min-width:0;max-width:100%}
+  .result[hidden]{display:none!important}
+  .result-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+  .result-head h3{margin:0;font-size:1.05rem;overflow-wrap:break-word;min-width:0}
+  .result-voice{font-weight:800;font-size:1.12rem;margin-top:10px;overflow-wrap:break-word}
+  .result-meta{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;font-weight:600;margin-top:7px;line-height:1.5}
+  .result-meta b{color:var(--ink);overflow-wrap:anywhere}
+  .stale-badge{display:none;background:#fef3c7;color:#92400e;font-size:.78rem;font-weight:800;padding:5px 10px;border-radius:999px}
+  @media (prefers-color-scheme: dark){ .stale-badge{background:#3a2a08;color:#fcd34d} }
+  .result.stale .stale-badge{display:inline-block}
+  .result-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;margin-top:15px}
+  @media (max-width:420px){ .result-actions{grid-template-columns:minmax(0,1fr)} }
+  .result-play,.download-btn{font:inherit;font-weight:800;font-size:1rem;border-radius:13px;padding:14px 10px;min-height:54px;cursor:pointer;min-width:0;overflow-wrap:break-word}
+  .result-play{border:1.5px solid var(--brand);background:transparent;color:var(--brand)}
+  .download-btn{border:0;color:#fff;background:linear-gradient(135deg,#0d9d6c,#0ea5c6);box-shadow:0 10px 22px rgba(13,157,108,.3)}
+  .result-play:disabled,.download-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .download-msg{margin-top:12px;color:var(--muted);font-size:.92rem;line-height:1.55;font-weight:600;overflow-wrap:break-word}
+  .download-msg:empty{display:none}
+  .download-msg.ok{color:var(--good)} .download-msg.err{color:var(--danger)}
+
+  /* Bottom info */
+  .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  @media (max-width:700px){ .info{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:480px){
+    .wrap{padding:14px 12px 22px}
+    .card{padding:16px}
+    .seg button{padding:9px 10px}
+    .free-badge{margin-left:0}
+    .wave{max-width:100%}
+  }
+  .info .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .info h4{margin:0 0 6px;font-size:.95rem}
+  .info p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.6;padding:0 8px}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>VoicePrompt<span class="lab">Lab</span></h1>
+      <p>Free AI Voice &amp; Prompt Tools</p>
+    </div>
+    <div class="free-badge"><span class="dot"></span>100% FREE &middot; No sign-up</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>Turn text into <em>natural voice</em>, instantly.</h2>
+      <p>Type or paste your text, pick a named voice like <b>Ayesha</b> or <b>Ali</b> from Pakistan, then tap <b>Generate Voice</b>, listen, and <b>download the MP3</b> — right here on the website, nothing to install. Works in <b>English</b>, <b>اردو</b> and <b>हिंदी</b>, no account and no cost.</p>
+    </div>
+    <div class="wave" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- LEFT: text + style -->
+    <div>
+      <section class="card" aria-label="Your text">
+        <div class="card-head">
+          <h3><span class="step">1</span> Your text</h3>
+          <div class="seg" id="langSeg" role="group" aria-label="Text language">
+            <button type="button" data-lang="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-lang="en" aria-pressed="false">English</button>
+            <button type="button" data-lang="ur" aria-pressed="false">اردو</button>
+            <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+          </div>
+        </div>
+        <textarea id="text" dir="auto" placeholder="Type or paste your text here… / یہاں اپنا متن لکھیں… / यहाँ अपना टेक्स्ट लिखें…" aria-label="Text to speak">Welcome to VoicePromptLab. Type any text, choose a male or female voice, and press play to listen instantly.</textarea>
+        <div class="counts">
+          <span id="charWrap"><b id="charCount">0</b> / 4,000 characters</span>
+          <span><b id="wordCount">0</b> words</span>
+          <span class="spacer">Speaking time ≈ <b id="estTime">0 sec</b></span>
+        </div>
+        <p class="limit-note">One generation: up to 4,000 characters (about 5 minutes of voice at normal speed). For longer text, generate in parts.</p>
+        <div class="samples">
+          <span class="lbl">Try a sample:</span>
+          <button type="button" class="chip" data-sample="en">English</button>
+          <button type="button" class="chip" data-sample="ur">اردو</button>
+          <button type="button" class="chip" data-sample="hi">हिंदी</button>
+          <button type="button" class="chip ghost" id="clearBtn">Clear</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Voice style">
+        <div class="card-head">
+          <h3><span class="step">3</span> Style &amp; sound</h3>
+          <span class="hint">One tap sets speed and pitch</span>
+        </div>
+        <div class="presets" id="presets">
+          <button type="button" class="preset" data-rate="1" data-pitch="1" aria-pressed="true"><b>Natural</b><span>Everyday speaking</span></button>
+          <button type="button" class="preset" data-rate="0.92" data-pitch="1.06" aria-pressed="false"><b>Kahani / Story</b><span>Warm storytelling</span></button>
+          <button type="button" class="preset" data-rate="1.06" data-pitch="0.94" aria-pressed="false"><b>News</b><span>Clear &amp; confident</span></button>
+          <button type="button" class="preset" data-rate="0.74" data-pitch="1" aria-pressed="false"><b>Slow &amp; clear</b><span>Easy to understand</span></button>
+        </div>
+        <div class="sliders">
+          <div class="slider">
+            <label for="rate">Speed <output id="rateOut">1.00×</output></label>
+            <input type="range" id="rate" min="0.5" max="1.8" step="0.02" value="1" />
+            <div class="scale"><span>Slow</span><span>Normal</span><span>Fast</span></div>
+          </div>
+          <div class="slider">
+            <label for="pitch">Pitch <output id="pitchOut">1.00</output></label>
+            <input type="range" id="pitch" min="0.5" max="1.8" step="0.02" value="1" />
+            <div class="scale"><span>Deep</span><span>Normal</span><span>High</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: voices -->
+    <section class="card" aria-label="Choose a voice">
+      <div class="card-head">
+        <h3><span class="step">2</span> Choose a voice</h3>
+        <span class="hint" id="voiceCount">Online voices • MP3 download</span>
+      </div>
+
+      <div class="best-row">
+        <button type="button" class="best female" id="bestFemale" aria-pressed="true">
+          <b>★ Ayesha</b><span>Pakistan • Female</span>
+        </button>
+        <button type="button" class="best male" id="bestMale" aria-pressed="false">
+          <b>★ Ali</b><span>Pakistan • Male</span>
+        </button>
+      </div>
+
+      <div class="voice-tools">
+        <div class="seg" id="genderSeg" role="group" aria-label="Filter voices">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="female" aria-pressed="false">Female</button>
+          <button type="button" data-filter="male" aria-pressed="false">Male</button>
+        </div>
+        <input class="search" id="voiceSearch" type="search" placeholder="Search voices…" aria-label="Search voices" />
+      </div>
+
+      <div class="voice-list" id="voiceList" role="listbox" aria-label="Available voices"></div>
+
+      <button type="button" class="preview-btn" id="previewBtn">▶&nbsp; Preview selected voice</button>
+      <p class="device-note" id="deviceNote">Each voice has a friendly name and country — like Ayesha and Ali from Pakistan, Priya and Arjun from India, Sarah and David from the United States. These are online voices, so they sound the same on every phone and the MP3 downloads directly from this page. An internet connection is needed, and your text is sent to the online voice service only to make the audio — do not paste private text.</p>
+    </section>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    <span class="pulse"></span><span id="statusText">Ready. Write your text, choose a voice, and tap Generate Voice.</span>
+  </div>
+  <div class="progress" id="progress"><i id="progressBar"></i></div>
+
+  <section class="generate-card" aria-label="Generate and download voice">
+    <button type="button" class="generate-btn" id="generateBtn">✦&nbsp; Generate Voice</button>
+    <div class="result" id="resultCard" hidden>
+      <div class="result-head">
+        <h3>✓ Generated Voice</h3>
+        <span class="stale-badge" id="staleBadge">Settings changed — Generate again</span>
+      </div>
+      <div class="result-voice" id="resultVoice"></div>
+      <div class="result-meta">
+        <span><b id="resultChars">0</b> characters</span>
+        <span>Duration ≈ <b id="resultDuration">0 sec</b></span>
+        <span>File: <b id="resultFile"></b></span>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="result-play" id="resultPlayBtn">▶&nbsp; Play preview</button>
+        <button type="button" class="download-btn" id="downloadBtn" disabled>⬇&nbsp; Download MP3</button>
+      </div>
+      <p class="download-msg" id="downloadMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <nav class="transport" aria-label="Playback controls">
+    <button type="button" class="tbtn play" id="playBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play
+    </button>
+    <button type="button" class="tbtn" id="pauseBtn" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause
+    </button>
+    <button type="button" class="tbtn" id="resumeBtn" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4.5v15l9-7.5zM16 4h3v16h-3z"/></svg>Resume
+    </button>
+    <button type="button" class="tbtn" id="stopBtn" disabled>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop
+    </button>
+  </nav>
+
+  <section class="info">
+    <div class="box">
+      <h4>How it works</h4>
+      <p>1. Write or paste text (up to 4,000 characters per generation). 2. Pick a named voice like Ayesha or Ali, and a style. 3. Tap Generate Voice, listen with Play preview, then tap Download MP3 to save the file. Long text is made in parts and joined into one MP3 automatically.</p>
+    </div>
+    <div class="box">
+      <h4>Urdu &amp; Hindi tips</h4>
+      <p>For best results, write Urdu in Urdu script and Hindi in Devanagari, and pick Ayesha or Ali for Urdu, Priya or Arjun for Hindi. Short sentences with full stops sound the most natural.</p>
+    </div>
+    <div class="box">
+      <h4>Honest note</h4>
+      <p>The voice is made by a free online voice service, so an internet connection is needed and your text is sent to that service to create the audio. It is free with no sign-up, but like any free service it can occasionally be slow or unavailable — if that happens, wait a minute and generate again.</p>
+    </div>
+  </section>
+
+  <footer><b>VoicePromptLab</b> — Free AI Voice &amp; Prompt Tools. No sign-up, no payment, nothing to install.</footer>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var textEl=$("text"), statusEl=$("status"), statusText=$("statusText");
+  var playBtn=$("playBtn"), pauseBtn=$("pauseBtn"), resumeBtn=$("resumeBtn"), stopBtn=$("stopBtn");
+  var rateEl=$("rate"), pitchEl=$("pitch"), rateOut=$("rateOut"), pitchOut=$("pitchOut");
+  var voiceListEl=$("voiceList"), voiceCountEl=$("voiceCount"), searchEl=$("voiceSearch");
+  var progressEl=$("progress"), progressBar=$("progressBar");
+  var generateBtn=$("generateBtn"), resultCard=$("resultCard"), downloadBtn=$("downloadBtn");
+  var resultPlayBtn=$("resultPlayBtn"), downloadMsg=$("downloadMsg");
+  var MAX_CHARS=4000;
+
+  /* Online neural voices (free, no key). Friendly name -> service voice name. */
+  var VOICES=[
+    {id:"ayesha", name:"Ayesha", country:"Pakistan", gender:"female", lang:"ur-PK", api:"Uzma",       note:"Urdu • Female"},
+    {id:"ali",    name:"Ali",    country:"Pakistan", gender:"male",   lang:"ur-PK", api:"Asad",       note:"Urdu • Male"},
+    {id:"fatima", name:"Fatima", country:"India (Urdu)", gender:"female", lang:"ur-IN", api:"Gul",    note:"Urdu • Female"},
+    {id:"ahmed",  name:"Ahmed",  country:"India (Urdu)", gender:"male",   lang:"ur-IN", api:"Salman", note:"Urdu • Male"},
+    {id:"priya",  name:"Priya",  country:"India", gender:"female", lang:"hi-IN", api:"Swara",  note:"Hindi • Female"},
+    {id:"arjun",  name:"Arjun",  country:"India", gender:"male",   lang:"hi-IN", api:"Madhur", note:"Hindi • Male"},
+    {id:"sarah",  name:"Sarah",  country:"United States", gender:"female", lang:"en-US", api:"Aria", note:"English • Female"},
+    {id:"david",  name:"David",  country:"United States", gender:"male",   lang:"en-US", api:"Guy",  note:"English • Male"},
+    {id:"jenny",  name:"Jenny",  country:"United States", gender:"female", lang:"en-US", api:"Jenny", note:"English • Female"},
+    {id:"chris",  name:"Christopher", country:"United States", gender:"male", lang:"en-US", api:"Christopher", note:"English • Male"},
+    {id:"kavita", name:"Kavita", country:"India", gender:"female", lang:"en-IN", api:"Neerja",  note:"English • Female"},
+    {id:"rohan",  name:"Rohan",  country:"India", gender:"male",   lang:"en-IN", api:"Prabhat", note:"English • Male"},
+    {id:"olivia", name:"Olivia", country:"Australia", gender:"female", lang:"en-AU", api:"Natasha", note:"English • Female"},
+    {id:"zainab", name:"Zainab", country:"Saudi Arabia", gender:"female", lang:"ar-SA", api:"Zariyah", note:"Arabic • Female"},
+    {id:"omar",   name:"Omar",   country:"Saudi Arabia", gender:"male",   lang:"ar-SA", api:"Hamed",   note:"Arabic • Male"}
+  ];
+  var SAMPLES={
+    en:"Welcome to VoicePromptLab. Type any text, choose a male or female voice, and press Generate Voice to listen and download the MP3.",
+    ur:"السلام علیکم! یہ وائس پرامپٹ لیب ہے۔ اپنا متن لکھیں، آواز منتخب کریں اور ایم پی تھری ڈاؤن لوڈ کریں۔",
+    hi:"नमस्ते! यह वॉइस प्रॉम्प्ट लैब है। अपना टेक्स्ट लिखें, आवाज़ चुनें और एमपी3 डाउनलोड करें।"
+  };
+  var state={ selectedId:"ayesha", filter:"all", generated:null, generating:false, audio:null, audioUrl:null };
+
+  function selected(){ for(var i=0;i<VOICES.length;i++) if(VOICES[i].id===state.selectedId) return VOICES[i]; return VOICES[0]; }
+  function setStatus(kind,msg){ statusEl.className="status"+(kind?" "+kind:""); statusText.textContent=msg; }
+  function fmtTime(sec){ sec=Math.round(sec); if(sec<60) return sec+" sec"; return Math.floor(sec/60)+" min "+(sec%60)+" sec"; }
+
+  function renderVoices(){
+    var q=(searchEl.value||"").trim().toLowerCase();
+    voiceListEl.innerHTML=""; var shown=0;
+    VOICES.forEach(function(v){
+      if(state.filter!=="all" && v.gender!==state.filter) return;
+      if(q && (v.name+" "+v.country+" "+v.note).toLowerCase().indexOf(q)<0) return;
+      shown++;
+      var b=document.createElement("button"); b.type="button"; b.className="voice"+(v.id===state.selectedId?" selected":"");
+      b.setAttribute("role","option"); b.setAttribute("aria-checked", v.id===state.selectedId?"true":"false");
+      b.innerHTML="<b></b><span></span>";
+      b.querySelector("b").textContent=(v.id==="ayesha"||v.id==="ali"?"★ ":"")+v.name+" — "+v.country;
+      b.querySelector("span").textContent=v.note;
+      b.addEventListener("click",function(){ selectVoice(v.id); });
+      voiceListEl.appendChild(b);
+    });
+    if(!shown){ var d=document.createElement("div"); d.className="voice-empty"; d.textContent="No voices match your search. Try Ayesha, Ali, Pakistan or India."; voiceListEl.appendChild(d); }
+    voiceCountEl.textContent=VOICES.length+" online voices • MP3 download";
+  }
+  function selectVoice(id){
+    state.selectedId=id;
+    $("bestFemale").setAttribute("aria-pressed", id==="ayesha"?"true":"false");
+    $("bestMale").setAttribute("aria-pressed", id==="ali"?"true":"false");
+    renderVoices(); markStale();
+    var v=selected(); setStatus("ok","Selected: "+v.name+" ("+v.country+", "+v.gender+"). Press Generate Voice, or Preview to hear it first.");
+  }
+  $("bestFemale").addEventListener("click",function(){ selectVoice("ayesha"); });
+  $("bestMale").addEventListener("click",function(){ selectVoice("ali"); });
+  $("genderSeg").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return; state.filter=b.dataset.filter;
+    Array.prototype.forEach.call(this.children,function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+    renderVoices();
+  });
+  searchEl.addEventListener("input",renderVoices);
+
+  function updateCounts(){
+    var t=textEl.value, n=t.length;
+    $("charCount").textContent=n.toLocaleString();
+    $("charWrap").style.color = n>MAX_CHARS ? "var(--danger)" : "";
+    var words=t.trim()?t.trim().split(/\s+/).length:0;
+    $("wordCount").textContent=words.toLocaleString();
+    $("estTime").textContent=fmtTime(words/2.5/parseFloat(rateEl.value));
+  }
+  function markStale(){
+    if(state.generated && !state.generated.stale){
+      state.generated.stale=true;
+      resultCard.classList.add("stale"); downloadBtn.disabled=true;
+      downloadMsg.className="download-msg"; downloadMsg.textContent="Settings changed — tap Generate Voice again, then download.";
+    }
+  }
+  textEl.addEventListener("input",function(){ updateCounts(); markStale(); });
+  function syncSliders(){
+    rateOut.textContent=parseFloat(rateEl.value).toFixed(2)+"×";
+    pitchOut.textContent=parseFloat(pitchEl.value).toFixed(2);
+    updateCounts();
+  }
+  rateEl.addEventListener("input",function(){ syncSliders(); markStale(); clearPresets(); });
+  pitchEl.addEventListener("input",function(){ syncSliders(); markStale(); clearPresets(); });
+  function clearPresets(){ Array.prototype.forEach.call($("presets").children,function(x){ x.setAttribute("aria-pressed","false"); }); }
+  $("presets").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    rateEl.value=b.dataset.rate; pitchEl.value=b.dataset.pitch; syncSliders(); markStale();
+    Array.prototype.forEach.call(this.children,function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+  });
+  $("langSeg").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    Array.prototype.forEach.call(this.children,function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+    var lang=b.dataset.lang;
+    if(lang==="ur") selectVoice(state.selectedId==="ali"?"ali":"ayesha");
+    else if(lang==="hi") selectVoice("priya");
+    else if(lang==="en") selectVoice("sarah");
+  });
+  document.querySelector(".samples").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.id==="clearBtn"){ textEl.value=""; }
+    else if(b.dataset.sample){ textEl.value=SAMPLES[b.dataset.sample];
+      if(b.dataset.sample==="ur") selectVoice("ayesha");
+      if(b.dataset.sample==="hi") selectVoice("priya");
+      if(b.dataset.sample==="en") selectVoice("sarah");
+    }
+    updateCounts(); markStale(); textEl.focus();
+  });
+
+  /* ---- chunking: sentence-aware, <=600 chars for primary, <=180 for fallback ---- */
+  function chunkText(text, max){
+    var parts=text.replace(/\s+/g," ").trim().match(/[^.!?۔؟\n]+[.!?۔؟]*/g)||[text];
+    var chunks=[], cur="";
+    parts.forEach(function(p){
+      p=p.trim(); if(!p) return;
+      while(p.length>max){ var cut=p.lastIndexOf(" ",max); if(cut<max*0.5) cut=max;
+        if(cur){ chunks.push(cur); cur=""; } chunks.push(p.slice(0,cut).trim()); p=p.slice(cut).trim(); }
+      if((cur+" "+p).trim().length>max){ if(cur) chunks.push(cur); cur=p; }
+      else cur=(cur+" "+p).trim();
+    });
+    if(cur) chunks.push(cur);
+    return chunks;
+  }
+
+  function fetchWithTimeout(url, opts, ms){
+    var ctl=("AbortController" in window)?new AbortController():null;
+    if(ctl) opts.signal=ctl.signal;
+    var t=setTimeout(function(){ if(ctl) ctl.abort(); }, ms);
+    return fetch(url,opts).then(function(r){ clearTimeout(t); return r; },function(e){ clearTimeout(t); throw e; });
+  }
+  function primaryChunk(chunk, v){
+    var rate=Math.round((parseFloat(rateEl.value)-1)*100);
+    var pitch=Math.round((parseFloat(pitchEl.value)-1)*50);
+    return fetchWithTimeout("https://freeapi.pro/api/tts",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({voice:v.api, text:chunk, rate:rate, pitch:pitch})
+    },60000).then(function(r){
+      if(!r.ok) throw new Error("voice service "+r.status);
+      return r.blob();
+    }).then(function(b){
+      if(!b || b.size<500) throw new Error("empty audio");
+      return b;
+    });
+  }
+  function fallbackChunk(chunk, v){
+    var rate=Math.min(1,Math.max(0.1,parseFloat(rateEl.value)/2));
+    var pitch=Math.min(1,Math.max(0.1,parseFloat(pitchEl.value)/2));
+    var url="https://texttospeech.responsivevoice.org/v1/text:synthesize?text="+encodeURIComponent(chunk)
+      +"&lang="+encodeURIComponent(v.lang)+"&engine=g1&pitch="+pitch+"&rate="+rate+"&volume=1&gender="+v.gender;
+    return fetchWithTimeout(url,{},60000).then(function(r){
+      if(!r.ok) throw new Error("fallback "+r.status);
+      return r.blob();
+    }).then(function(b){ if(!b||b.size<500) throw new Error("empty audio"); return b; });
+  }
+  function generateAudio(text, v, onProgress){
+    var chunks=chunkText(text,600), blobs=new Array(chunks.length), done=0, idx=0;
+    function worker(){
+      if(idx>=chunks.length) return Promise.resolve();
+      var i=idx++;
+      return primaryChunk(chunks[i],v).catch(function(){
+        return primaryChunk(chunks[i],v); /* one retry */
+      }).then(function(b){ blobs[i]=b; done++; onProgress(done,chunks.length); return worker(); });
+    }
+    var workers=[]; for(var w=0;w<Math.min(3,chunks.length);w++) workers.push(worker());
+    return Promise.all(workers).then(function(){
+      return new Blob(blobs,{type:"audio/mpeg"});
+    }).catch(function(){
+      /* whole-generation fallback so the file is one consistent voice */
+      var fchunks=chunkText(text,180), fblobs=[], j=0;
+      function fnext(){
+        if(j>=fchunks.length) return Promise.resolve(new Blob(fblobs,{type:"audio/mpeg"}));
+        onProgress(j,fchunks.length);
+        return fallbackChunk(fchunks[j],v).then(function(b){ fblobs.push(b); j++; return fnext(); });
+      }
+      return fnext();
+    });
+  }
+
+  function setTransport(){
+    var has=!!state.audio, playing=has && !state.audio.paused && !state.audio.ended;
+    playBtn.disabled=state.generating;
+    pauseBtn.disabled=!playing;
+    resumeBtn.disabled=!(has && state.audio.paused && state.audio.currentTime>0 && !state.audio.ended);
+    stopBtn.disabled=!has;
+    resultPlayBtn.textContent=playing?"⏸  Pause preview":"▶  Play preview";
+  }
+  function attachAudio(blob){
+    if(state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+    state.audioUrl=URL.createObjectURL(blob);
+    if(!state.audio){ state.audio=new Audio(); state.audio.preload="auto";
+      ["play","pause","ended","timeupdate"].forEach(function(ev){ state.audio.addEventListener(ev,setTransport); });
+    }
+    state.audio.src=state.audioUrl;
+  }
+
+  function doGenerate(autoPlay){
+    var text=textEl.value.trim(), v=selected();
+    if(state.generating) return Promise.resolve();
+    if(!text){ setStatus("err","Pehle kuch text likho — write some text first."); textEl.focus(); return Promise.resolve(); }
+    if(text.length>MAX_CHARS){ setStatus("err","Text is "+text.length.toLocaleString()+" characters — one generation is up to 4,000. Please shorten it or generate in parts."); return Promise.resolve(); }
+    state.generating=true; generateBtn.disabled=true; downloadBtn.disabled=true;
+    generateBtn.textContent="✦  Generating…";
+    progressEl.classList.add("show"); progressBar.style.width="5%";
+    setStatus("","Generating "+v.name+"'s voice online… internet is needed, please wait.");
+    setTransport();
+    return generateAudio(text,v,function(i,n){
+      progressBar.style.width=Math.round(5+90*(i/Math.max(1,n)))+"%";
+      if(n>1) setStatus("","Generating part "+(i+1)+" of "+n+"…");
+    }).then(function(blob){
+      progressBar.style.width="100%";
+      attachAudio(blob);
+      var fileName=v.name+"-"+v.country.replace(/[^A-Za-z]+/g,"-")+"-voice.mp3";
+      state.generated={blob:blob, stale:false, fileName:fileName, voice:v, chars:text.length};
+      resultCard.hidden=false; resultCard.classList.remove("stale");
+      $("resultVoice").textContent=v.name+" — "+v.country+" ("+v.gender+")";
+      $("resultChars").textContent=text.length.toLocaleString();
+      $("resultFile").textContent=fileName;
+      $("resultDuration").textContent="…";
+      state.audio.addEventListener("loadedmetadata",function(){
+        if(isFinite(state.audio.duration)) $("resultDuration").textContent=fmtTime(state.audio.duration);
+      },{once:true});
+      downloadBtn.disabled=false;
+      downloadMsg.className="download-msg ok";
+      downloadMsg.textContent="✓ Voice ready — Play preview to listen, Download MP3 to save the file.";
+      setStatus("ok","✓ Generated! Listen with Play preview, then Download MP3.");
+      if(autoPlay) state.audio.play().catch(function(){});
+    }).catch(function(){
+      setStatus("err","Voice could not be generated. Check your internet and tap Generate Voice again — the free service is sometimes busy.");
+      downloadMsg.className="download-msg err";
+      downloadMsg.textContent="Generation failed. Please check internet and try again in a minute.";
+      resultCard.hidden=false;
+    }).then(function(){
+      state.generating=false; generateBtn.disabled=false;
+      generateBtn.innerHTML="✦&nbsp; Generate Voice";
+      setTimeout(function(){ progressEl.classList.remove("show"); progressBar.style.width="0"; },600);
+      setTransport();
+    });
+  }
+  generateBtn.addEventListener("click",function(){ doGenerate(false); });
+  downloadBtn.addEventListener("click",function(){
+    if(!state.generated || state.generated.stale) return;
+    var a=document.createElement("a");
+    a.href=state.audioUrl; a.download=state.generated.fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    downloadMsg.className="download-msg ok";
+    downloadMsg.textContent="⬇ Downloading "+state.generated.fileName+" — check your Downloads folder.";
+  });
+  resultPlayBtn.addEventListener("click",function(){
+    if(!state.audio) return;
+    if(state.audio.paused) state.audio.play().catch(function(){}); else state.audio.pause();
+  });
+  playBtn.addEventListener("click",function(){
+    if(state.generated && !state.generated.stale && state.audio){ state.audio.currentTime=0; state.audio.play().catch(function(){}); }
+    else doGenerate(true);
+  });
+  pauseBtn.addEventListener("click",function(){ if(state.audio) state.audio.pause(); });
+  resumeBtn.addEventListener("click",function(){ if(state.audio) state.audio.play().catch(function(){}); });
+  stopBtn.addEventListener("click",function(){ if(state.audio){ state.audio.pause(); state.audio.currentTime=0; setTransport(); } });
+  $("previewBtn").addEventListener("click",function(){
+    var v=selected(), keep=textEl.value;
+    var sample = v.lang.indexOf("ur")===0 ? "السلام علیکم، میرا نام "+(v.gender==="female"?"عائشہ":"علی")+" ہے۔"
+      : v.lang.indexOf("hi")===0 ? "नमस्ते, यह मेरी आवाज़ है।"
+      : v.lang.indexOf("ar")===0 ? "السلام عليكم، هذا صوتي."
+      : "Hello, I am "+v.name+". This is my voice.";
+    if(state.generating) return;
+    state.generating=true; setStatus("","Loading "+v.name+"'s preview…");
+    generateAudio(sample,v,function(){}).then(function(blob){
+      var url=URL.createObjectURL(blob); var a=new Audio(url);
+      a.play().catch(function(){});
+      a.addEventListener("ended",function(){ URL.revokeObjectURL(url); });
+      setStatus("ok","Playing "+v.name+"'s preview.");
+    }).catch(function(){ setStatus("err","Preview failed — check internet and try again."); })
+    .then(function(){ state.generating=false; setTransport(); });
+  });
+
+  renderVoices(); syncSliders(); setTransport();
+  /* test hooks (harmless in production) */
+  window.__voiceWeb={state:state,doGenerate:doGenerate,chunkText:chunkText,voices:VOICES};
+})();
+</script>
+</body>
+</html>
