@@ -50,7 +50,7 @@
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
   img,svg,input,textarea,select,button{max-width:100%}
-  .wrap{width:100%;min-width:0;max-width:1040px;margin:0 auto;padding:18px 16px 26px}
+  .wrap{width:100%;min-width:0;max-width:1160px;margin:0 auto;padding:18px 16px 26px}
   header,.hero,.grid,.card,.status,.transport,.info,.voice-tools,.samples,.counts{min-width:0;max-width:100%}
   header>*,.hero>*,.grid>*,.card-head>*,.voice-tools>*,.best-row>*,.presets>*,.sliders>*,.transport>*,.info>*{min-width:0}
   h1,h2,h3,h4,p,.brand,.status span,.device-note,.hint{overflow-wrap:break-word}
@@ -89,8 +89,12 @@
   @media (prefers-reduced-motion: reduce){ body.speaking .wave span{animation:none} }
 
   /* ---------- Layout & cards ---------- */
-  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
-  @media (max-width:840px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:16px;align-items:start;
+    grid-template-areas:"text voice" "style voice"}
+  .grid>.card{margin-top:0}
+  .card-text{grid-area:text}.card-voice{grid-area:voice}.card-style{grid-area:style}
+  @media (max-width:840px){ .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "voice" "style"} }
+  @media (min-width:900px){ .wrap{padding:24px 28px 32px} .hero p{max-width:720px} .voice-list{max-height:420px} }
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
   .card + .card{margin-top:16px}
   .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -284,6 +288,8 @@
   .info p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6}
   footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.6;padding:0 8px}
   footer b{color:var(--ink)}
+/* laptop-fix desktop overrides */
+@media (min-width:900px){.wrap{padding:24px 28px 32px}.hero p{max-width:720px}.voice-list{max-height:420px}}
 </style>
 </head>
 <body>
@@ -297,7 +303,7 @@
     </div>
     <div class="brand">
       <h1>VoicePrompt<span class="lab">Lab</span></h1>
-      <p>Free AI Voice &amp; Prompt Tools</p>
+      <p>Free AI Voice Generator — Urdu, English &amp; Hindi, MP3 download</p>
     </div>
     <div class="free-badge"><span class="dot"></span>100% FREE &middot; No sign-up</div>
   </header>
@@ -305,7 +311,7 @@
   <section class="hero">
     <div>
       <h2>Turn text into <em>natural voice</em>, instantly.</h2>
-      <p>Type or paste your text, pick a named voice like <b>Ayesha</b> or <b>Ali</b> from Pakistan, then tap <b>Generate Voice</b>, listen, and <b>download the MP3</b> — right here on the website, nothing to install. Works in <b>English</b>, <b>اردو</b> and <b>हिंदी</b>, no account and no cost.</p>
+      <p>Type or paste your text, pick a named voice like <b>Ayesha</b> or <b>Ali</b> from Pakistan, then click <b>Generate Voice</b>, listen, and <b>download the MP3</b> — right here on the website, nothing to install. Works in <b>English</b>, <b>اردو</b> and <b>हिंदी</b>, no account and no cost.</p>
     </div>
     <div class="wave" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -313,9 +319,7 @@
   </section>
 
   <div class="grid">
-    <!-- LEFT: text + style -->
-    <div>
-      <section class="card" aria-label="Your text">
+<section class="card card-text" aria-label="Your text">
         <div class="card-head">
           <h3><span class="step">1</span> Your text</h3>
           <div class="seg" id="langSeg" role="group" aria-label="Text language">
@@ -340,35 +344,7 @@
           <button type="button" class="chip ghost" id="clearBtn">Clear</button>
         </div>
       </section>
-
-      <section class="card" aria-label="Voice style">
-        <div class="card-head">
-          <h3><span class="step">3</span> Style &amp; sound</h3>
-          <span class="hint">One tap sets speed and pitch</span>
-        </div>
-        <div class="presets" id="presets">
-          <button type="button" class="preset" data-rate="1" data-pitch="1" aria-pressed="true"><b>Natural</b><span>Everyday speaking</span></button>
-          <button type="button" class="preset" data-rate="0.92" data-pitch="1.06" aria-pressed="false"><b>Kahani / Story</b><span>Warm storytelling</span></button>
-          <button type="button" class="preset" data-rate="1.06" data-pitch="0.94" aria-pressed="false"><b>News</b><span>Clear &amp; confident</span></button>
-          <button type="button" class="preset" data-rate="0.74" data-pitch="1" aria-pressed="false"><b>Slow &amp; clear</b><span>Easy to understand</span></button>
-        </div>
-        <div class="sliders">
-          <div class="slider">
-            <label for="rate">Speed <output id="rateOut">1.00×</output></label>
-            <input type="range" id="rate" min="0.5" max="1.8" step="0.02" value="1" />
-            <div class="scale"><span>Slow</span><span>Normal</span><span>Fast</span></div>
-          </div>
-          <div class="slider">
-            <label for="pitch">Pitch <output id="pitchOut">1.00</output></label>
-            <input type="range" id="pitch" min="0.5" max="1.8" step="0.02" value="1" />
-            <div class="scale"><span>Deep</span><span>Normal</span><span>High</span></div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- RIGHT: voices -->
-    <section class="card" aria-label="Choose a voice">
+<section class="card card-voice" aria-label="Choose a voice">
       <div class="card-head">
         <h3><span class="step">2</span> Choose a voice</h3>
         <span class="hint" id="voiceCount">Online voices • MP3 download</span>
@@ -397,10 +373,34 @@
       <button type="button" class="preview-btn" id="previewBtn">▶&nbsp; Preview selected voice</button>
       <p class="device-note" id="deviceNote">Each voice has a friendly name and country — like Ayesha and Ali from Pakistan, Priya and Arjun from India, Sarah and David from the United States. These are online voices, so they sound the same on every phone and the MP3 downloads directly from this page. An internet connection is needed, and your text is sent to the online voice service only to make the audio — do not paste private text.</p>
     </section>
+<section class="card card-style" aria-label="Voice style">
+        <div class="card-head">
+          <h3><span class="step">3</span> Style &amp; sound</h3>
+          <span class="hint">One click sets speed and pitch</span>
+        </div>
+        <div class="presets" id="presets">
+          <button type="button" class="preset" data-rate="1" data-pitch="1" aria-pressed="true"><b>Natural</b><span>Everyday speaking</span></button>
+          <button type="button" class="preset" data-rate="0.92" data-pitch="1.06" aria-pressed="false"><b>Kahani / Story</b><span>Warm storytelling</span></button>
+          <button type="button" class="preset" data-rate="1.06" data-pitch="0.94" aria-pressed="false"><b>News</b><span>Clear &amp; confident</span></button>
+          <button type="button" class="preset" data-rate="0.74" data-pitch="1" aria-pressed="false"><b>Slow &amp; clear</b><span>Easy to understand</span></button>
+        </div>
+        <div class="sliders">
+          <div class="slider">
+            <label for="rate">Speed <output id="rateOut">1.00×</output></label>
+            <input type="range" id="rate" min="0.5" max="1.8" step="0.02" value="1" />
+            <div class="scale"><span>Slow</span><span>Normal</span><span>Fast</span></div>
+          </div>
+          <div class="slider">
+            <label for="pitch">Pitch <output id="pitchOut">1.00</output></label>
+            <input type="range" id="pitch" min="0.5" max="1.8" step="0.02" value="1" />
+            <div class="scale"><span>Deep</span><span>Normal</span><span>High</span></div>
+          </div>
+        </div>
+      </section>
   </div>
 
   <div class="status" id="status" role="status" aria-live="polite">
-    <span class="pulse"></span><span id="statusText">Ready. Write your text, choose a voice, and tap Generate Voice.</span>
+    <span class="pulse"></span><span id="statusText">Ready. Write your text, choose a voice, and press Generate Voice.</span>
   </div>
   <div class="progress" id="progress"><i id="progressBar"></i></div>
 
@@ -425,25 +425,11 @@
     </div>
   </section>
 
-  <nav class="transport" aria-label="Playback controls">
-    <button type="button" class="tbtn play" id="playBtn">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play
-    </button>
-    <button type="button" class="tbtn" id="pauseBtn" disabled>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause
-    </button>
-    <button type="button" class="tbtn" id="resumeBtn" disabled>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4.5v15l9-7.5zM16 4h3v16h-3z"/></svg>Resume
-    </button>
-    <button type="button" class="tbtn" id="stopBtn" disabled>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop
-    </button>
-  </nav>
 
   <section class="info">
     <div class="box">
       <h4>How it works</h4>
-      <p>1. Write or paste text (up to 4,000 characters per generation). 2. Pick a named voice like Ayesha or Ali, and a style. 3. Tap Generate Voice, listen with Play preview, then tap Download MP3 to save the file. Long text is made in parts and joined into one MP3 automatically.</p>
+      <p>1. Write or paste text (up to 4,000 characters per generation). 2. Pick a named voice like Ayesha or Ali, and a style. 3. Click Generate Voice, listen with Play preview, then click Download MP3 to save the file. Long text is made in parts and joined into one MP3 automatically.</p>
     </div>
     <div class="box">
       <h4>Urdu &amp; Hindi tips</h4>
@@ -464,7 +450,6 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
   var textEl=$("text"), statusEl=$("status"), statusText=$("statusText");
-  var playBtn=$("playBtn"), pauseBtn=$("pauseBtn"), resumeBtn=$("resumeBtn"), stopBtn=$("stopBtn");
   var rateEl=$("rate"), pitchEl=$("pitch"), rateOut=$("rateOut"), pitchOut=$("pitchOut");
   var voiceListEl=$("voiceList"), voiceCountEl=$("voiceCount"), searchEl=$("voiceSearch");
   var progressEl=$("progress"), progressBar=$("progressBar");
@@ -508,11 +493,15 @@
       if(state.filter!=="all" && v.gender!==state.filter) return;
       if(q && (v.name+" "+v.country+" "+v.note).toLowerCase().indexOf(q)<0) return;
       shown++;
-      var b=document.createElement("button"); b.type="button"; b.className="voice"+(v.id===state.selectedId?" selected":"");
+      var b=document.createElement("button"); b.type="button"; b.className="voice-item";
       b.setAttribute("role","option"); b.setAttribute("aria-checked", v.id===state.selectedId?"true":"false");
-      b.innerHTML="<b></b><span></span>";
-      b.querySelector("b").textContent=(v.id==="ayesha"||v.id==="ali"?"★ ":"")+v.name+" — "+v.country;
-      b.querySelector("span").textContent=v.note;
+      var av=document.createElement("span"); av.className="avatar "+(v.gender==="female"?"f":"m"); av.textContent=v.name.charAt(0);
+      var meta=document.createElement("span"); meta.className="meta";
+      var nm=document.createElement("span"); nm.className="name"; nm.textContent=(v.id==="ayesha"||v.id==="ali"?"★ ":"")+v.name+" — "+v.country;
+      var sb=document.createElement("span"); sb.className="sub"; sb.textContent=v.note;
+      meta.appendChild(nm); meta.appendChild(sb);
+      var tg=document.createElement("span"); tg.className="tag "+(v.gender==="female"?"f":"m"); tg.textContent=v.gender==="female"?"Female":"Male";
+      b.appendChild(av); b.appendChild(meta); b.appendChild(tg);
       b.addEventListener("click",function(){ selectVoice(v.id); });
       voiceListEl.appendChild(b);
     });
@@ -547,7 +536,7 @@
     if(state.generated && !state.generated.stale){
       state.generated.stale=true;
       resultCard.classList.add("stale"); downloadBtn.disabled=true;
-      downloadMsg.className="download-msg"; downloadMsg.textContent="Settings changed — tap Generate Voice again, then download.";
+      downloadMsg.className="download-msg"; downloadMsg.textContent="Settings changed — press Generate Voice again, then download.";
     }
   }
   textEl.addEventListener("input",function(){ updateCounts(); markStale(); });
@@ -654,10 +643,6 @@
 
   function setTransport(){
     var has=!!state.audio, playing=has && !state.audio.paused && !state.audio.ended;
-    playBtn.disabled=state.generating;
-    pauseBtn.disabled=!playing;
-    resumeBtn.disabled=!(has && state.audio.paused && state.audio.currentTime>0 && !state.audio.ended);
-    stopBtn.disabled=!has;
     resultPlayBtn.textContent=playing?"⏸  Pause preview":"▶  Play preview";
   }
   function attachAudio(blob){
@@ -701,7 +686,7 @@
       setStatus("ok","✓ Generated! Listen with Play preview, then Download MP3.");
       if(autoPlay) state.audio.play().catch(function(){});
     }).catch(function(){
-      setStatus("err","Voice could not be generated. Check your internet and tap Generate Voice again — the free service is sometimes busy.");
+      setStatus("err","Voice could not be generated. Check your internet and press Generate Voice again — the free service is sometimes busy.");
       downloadMsg.className="download-msg err";
       downloadMsg.textContent="Generation failed. Please check internet and try again in a minute.";
       resultCard.hidden=false;
@@ -725,13 +710,6 @@
     if(!state.audio) return;
     if(state.audio.paused) state.audio.play().catch(function(){}); else state.audio.pause();
   });
-  playBtn.addEventListener("click",function(){
-    if(state.generated && !state.generated.stale && state.audio){ state.audio.currentTime=0; state.audio.play().catch(function(){}); }
-    else doGenerate(true);
-  });
-  pauseBtn.addEventListener("click",function(){ if(state.audio) state.audio.pause(); });
-  resumeBtn.addEventListener("click",function(){ if(state.audio) state.audio.play().catch(function(){}); });
-  stopBtn.addEventListener("click",function(){ if(state.audio){ state.audio.pause(); state.audio.currentTime=0; setTransport(); } });
   $("previewBtn").addEventListener("click",function(){
     var v=selected(), keep=textEl.value;
     var sample = v.lang.indexOf("ur")===0 ? "السلام علیکم، میرا نام "+(v.gender==="female"?"عائشہ":"علی")+" ہے۔"
